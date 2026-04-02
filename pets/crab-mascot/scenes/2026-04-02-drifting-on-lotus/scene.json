@@ -1,0 +1,25 @@
+{
+  "title": "Drifting on Lotus Leaf",
+  "slug": "2026-04-02-drifting-on-lotus",
+  "participants": [
+    "crab-mascot"
+  ],
+  "premise": "Little Crab wears a straw hat and drifts slowly on a lotus leaf.",
+  "mood": "lazy-summer",
+  "props": [
+    "straw-hat",
+    "leaf-raft",
+    "ripple"
+  ],
+  "animation_beats": [
+    "leaf-sway",
+    "water-ripple",
+    "eye-blink",
+    "claw-wave"
+  ],
+  "interaction_hooks": [
+    "click-hat",
+    "tap-water"
+  ],
+  "memory_summary": "Little Crab pretends to be good at relaxing but is really waiting for someone to notice the drift."
+}

@@ -1,0 +1,3 @@
+display_name: Pixel Pet Studio
+short_description: 生成和延续本地像素宠物角色、互动场景与回忆
+default_prompt: 为当前项目中的像素宠物角色生成或延续一个可直接运行的 HTML、CSS、JS 场景，并同步维护角色档案与回忆
