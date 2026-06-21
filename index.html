@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 项目创意孵化器</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --bg-card: #121214;
+    --bg-elevated: #1a1a1e;
+    --text: #e8e6e1;
+    --text-dim: #8b8a86;
+    --text-muted: #5c5b57;
+    --accent: #d4a853;
+    --accent-glow: #f0c96d;
+    --accent-dim: #8b6914;
+    --neon: #7df9a5;
+    --neon-dim: #1a3a26;
+    --red: #e0556a;
+    --blue: #5ea3d4;
+    --purple: #9b7ec4;
+    --border: #252528;
+    --border-light: #333338;
+    --radius: 2px;
+    --radius-lg: 6px;
+    --transition: 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+    --font-display: 'Playfair Display', 'Noto Sans SC', serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'Noto Sans SC', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── Navigation ── */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(16px);
+    background: rgba(10,10,11,0.72);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-logo .dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.6); }
+  }
+
+  .nav-actions {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .nav-link {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color var(--transition);
+  }
+
+  .nav-link:hover, .nav-link.active { color: var(--accent); }
+
+  .saved-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(212,168,83,0.1);
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgba(212,168,83,0.2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .saved-count:hover {
+    background: rgba(212,168,83,0.18);
+    border-color: rgba(212,168,83,0.4);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 6rem 2rem 4rem;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    max-width: 900px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--accent);
+    position: relative;
+  }
+
+  .hero-title em::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.3;
+    border-radius: 1px;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 560px;
+    margin-top: 1.5rem;
+    line-height: 1.7;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Generator Panel ── */
+  .generator-section {
+    padding: 2rem 3rem 6rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent-dim), transparent);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .panel-count {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    background: var(--bg-elevated);
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius);
+  }
+
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .input-group label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+  }
+
+  .input-group input,
+  .input-group select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.75rem 1rem;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color var(--transition);
+    width: 100%;
+  }
+
+  .input-group input:focus,
+  .input-group select:focus {
+    border-color: var(--accent-dim);
+  }
+
+  .input-group select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%238b8a86' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+    padding-right: 2.2rem;
+  }
+
+  .input-group select option {
+    background: var(--bg-card);
+    color: var(--text);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.8rem 1.8rem;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0b;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-glow);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px rgba(212,168,83,0.2);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  .btn-ghost:hover { color: var(--accent); }
+
+  /* ── Tags ── */
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    padding: 0.35rem 0.8rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    background: transparent;
+    text-transform: uppercase;
+  }
+
+  .tag:hover, .tag.active {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+    background: rgba(212,168,83,0.06);
+  }
+
+  /* ── Results ── */
+  .results-section {
+    padding: 0 3rem 6rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .results-title {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.25rem;
+  }
+
+  /* ── Idea Card ── */
+  .idea-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem;
+    position: relative;
+    transition: all var(--transition);
+    cursor: default;
+    opacity: 0;
+    animation: fadeUp 0.5s forwards;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .idea-card:hover {
+    border-color: var(--border-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .idea-card .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .idea-card .card-icon {
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .idea-card .card-save {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0.2rem;
+    transition: all var(--transition);
+    line-height: 1;
+  }
+
+  .idea-card .card-save:hover { color: var(--accent); }
+  .idea-card .card-save.saved { color: var(--accent); }
+
+  .idea-card .card-name {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .idea-card .card-desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .idea-card .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius);
+    text-transform: uppercase;
+  }
+
+  .badge-difficulty { background: var(--neon-dim); color: var(--neon); }
+  .badge-tech { background: rgba(94,163,212,0.12); color: var(--blue); }
+  .badge-market { background: rgba(155,126,196,0.12); color: var(--purple); }
+  .badge-category { background: rgba(212,168,83,0.1); color: var(--accent); }
+
+  .idea-card .card-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .feature-tag {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    background: var(--bg-elevated);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius);
+  }
+
+  .idea-card .card-action {
+    margin-top: auto;
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  /* ── Loading ── */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,11,0.85);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .loading-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    animation: fadeText 1.5s ease-in-out infinite;
+  }
+
+  @keyframes fadeText {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  /* ── Saved Panel ── */
+  .saved-panel {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 420px;
+    max-width: 90vw;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    z-index: 200;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .saved-panel.open { transform: translateX(0); }
+
+  .saved-panel-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .saved-panel-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .saved-panel-close {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 0.3rem;
+    transition: color var(--transition);
+  }
+
+  .saved-panel-close:hover { color: var(--text); }
+
+  .saved-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .saved-item {
+    background: var(--bg-elevated);
+    padding: 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all var(--transition);
+  }
+
+  .saved-item:hover { border-color: var(--border-light); }
+
+  .saved-item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .saved-item-name {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .saved-item-desc {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .saved-item-remove {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 0.2rem;
+    transition: color var(--transition);
+    flex-shrink: 0;
+  }
+
+  .saved-item-remove:hover { color: var(--red); }
+
+  .saved-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+
+  .overlay-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 199;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .overlay-bg.active { opacity: 1; pointer-events: all; }
+
+  /* ── Empty State ── */
+  .empty-state {
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--text-muted);
+  }
+
+  .empty-state-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+  }
+
+  .empty-state-text {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state-sub {
+    font-size: 0.85rem;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.8rem 1.5rem;
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    z-index: 300;
+    transition: transform 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 3rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .hero { padding: 5rem 1.5rem 3rem; }
+    .generator-section { padding: 1rem 1.5rem 3rem; }
+    .results-section { padding: 0 1.5rem 3rem; }
+    .panel { padding: 1.5rem; }
+    .input-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .btn-row { flex-direction: column; }
+    .btn { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <a href="#" class="nav-logo">
+    <span class="dot"></span>AI 孵化器
+  </a>
+  <div class="nav-actions">
+    <a href="#generator" class="nav-link active">生成</a>
+    <a href="#results" class="nav-link">探索</a>
+    <button class="saved-count" onclick="toggleSaved()" id="savedBtn">
+      <span id="savedCount">0</span> 已收藏
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <p class="hero-eyebrow">AI Project Incubator</p>
+  <h1 class="hero-title">
+    你的下一个<br><em>AI 项目</em>从这里开始
+  </h1>
+  <p class="hero-subtitle">
+    输入你的兴趣与技术栈，AI 孵化器将为你生成独一无二的项目创意——从构想到落地，一步到位。
+  </p>
+</section>
+
+<!-- Generator Panel -->
+<section class="generator-section" id="generator">
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">配置你的创意参数</h2>
+      <span class="panel-count" id="ideaCount">已生成 0 个创意</span>
+    </div>
+
+    <div class="input-grid">
+      <div class="input-group">
+        <label>兴趣领域</label>
+        <input type="text" id="interest" placeholder="例如：医疗健康、教育、游戏…">
+      </div>
+      <div class="input-group">
+        <label>技术栈</label>
+        <input type="text" id="techStack" placeholder="例如：Python、React、LLM…">
+      </div>
+      <div class="input-group">
+        <label>难度级别</label>
+        <select id="difficulty">
+          <option value="any">不限</option>
+          <option value="beginner">入门</option>
+          <option value="intermediate">中级</option>
+          <option value="advanced">高级</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>项目类型</label>
+        <select id="projectType">
+          <option value="any">不限</option>
+          <option value="tool">效率工具</option>
+          <option value="creative">创意生成</option>
+          <option value="analysis">数据分析</option>
+          <option value="automation">自动化</option>
+          <option value="social">社交/社区</option>
+          <option value="education">教育学习</option>
+          <option value="health">健康医疗</option>
+          <option value="finance">金融科技</option>
+          <option value="game">游戏/娱乐</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="generateIdeas()">
+        <span>✦</span> 生成创意
+      </button>
+      <button class="btn btn-secondary" onclick="surpriseMe()">
+        <span>🎲</span> 随机惊喜
+      </button>
+      <button class="btn btn-ghost" onclick="clearResults()">清空结果</button>
+    </div>
+
+    <div class="tag-row" id="quickTags">
+      <span class="tag" onclick="quickTag('医疗健康')">医疗健康</span>
+      <span class="tag" onclick="quickTag('教育')">教育</span>
+      <span class="tag" onclick="quickTag('电商')">电商</span>
+      <span class="tag" onclick="quickTag('内容创作')">内容创作</span>
+      <span class="tag" onclick="quickTag('环保')">环保</span>
+      <span class="tag" onclick="quickTag('金融')">金融</span>
+      <span class="tag" onclick="quickTag('游戏')">游戏</span>
+      <span class="tag" onclick="quickTag('生产力')">生产力</span>
+    </div>
+  </div>
+</section>
+
+<!-- Results -->
+<section class="results-section" id="results">
+  <div class="results-header">
+    <h2 class="results-title">生成的创意</h2>
+    <div class="tag-row" id="filterTags" style="margin-top: 0;">
+      <span class="tag active" data-filter="all" onclick="filterIdeas('all', this)">全部</span>
+      <span class="tag" data-filter="tool" onclick="filterIdeas('tool', this)">效率工具</span>
+      <span class="tag" data-filter="creative" onclick="filterIdeas('creative', this)">创意生成</span>
+      <span class="tag" data-filter="analysis" onclick="filterIdeas('analysis', this)">数据分析</span>
+      <span class="tag" data-filter="automation" onclick="filterIdeas('automation', this)">自动化</span>
+      <span class="tag" data-filter="social" onclick="filterIdeas('social', this)">社交</span>
+      <span class="tag" data-filter="education" onclick="filterIdeas('education', this)">教育</span>
+      <span class="tag" data-filter="health" onclick="filterIdeas('health', this)">健康</span>
+      <span class="tag" data-filter="finance" onclick="filterIdeas('finance', this)">金融</span>
+      <span class="tag" data-filter="game" onclick="filterIdeas('game', this)">游戏</span>
+    </div>
+  </div>
+
+  <div class="results-grid" id="resultsGrid">
+    <div class="empty-state">
+      <div class="empty-state-icon">💡</div>
+      <div class="empty-state-text">还没有创意</div>
+      <div class="empty-state-sub">在上方配置参数，点击"生成创意"开始探索</div>
+    </div>
+  </div>
+</section>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">AI 正在孵化创意…</div>
+</div>
+
+<!-- Saved Panel -->
+<div class="overlay-bg" id="overlayBg" onclick="toggleSaved()"></div>
+<div class="saved-panel" id="savedPanel">
+  <div class="saved-panel-header">
+    <h3 class="saved-panel-title">已收藏的创意</h3>
+    <button class="saved-panel-close" onclick="toggleSaved()">✕</button>
+  </div>
+  <div class="saved-list" id="savedList">
+    <div class="saved-empty">还没有收藏任何创意</div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<footer>
+  AI 项目创意孵化器 · 灵感无限，创意无界
+</footer>
+
+<script>
+// ── Idea Generation Engine ──
+
+const DOMAINS = {
+  tool: '效率工具',
+  creative: '创意生成',
+  analysis: '数据分析',
+  automation: '自动化',
+  social: '社交/社区',
+  education: '教育学习',
+  health: '健康医疗',
+  finance: '金融科技',
+  game: '游戏/娱乐'
+};
+
+const TECH_STACKS = {
+  beginner: [
+    ['Python', 'Streamlit', 'OpenAI API'],
+    ['JavaScript', 'React', 'LocalStorage'],
+    ['Python', 'Flask', 'SQLite'],
+    ['HTML/CSS', 'JavaScript', 'Firebase'],
+    ['Python', 'Gradio', 'HuggingFace'],
+  ],
+  intermediate: [
+    ['Python', 'FastAPI', 'PostgreSQL', 'Redis'],
+    ['Next.js', 'TypeScript', 'Prisma', 'OpenAI API'],
+    ['Python', 'LangChain', 'ChromaDB', 'Streamlit'],
+    ['React', 'Node.js', 'MongoDB', 'WebSocket'],
+    ['Python', 'PyTorch', 'Flask', 'Docker'],
+  ],
+  advanced: [
+    ['Python', 'Kubernetes', 'Kafka', 'PyTorch', 'Ray'],
+    ['Rust', 'Actix', 'PostgreSQL', 'gRPC', 'LLM fine-tuning'],
+    ['Go', 'TensorFlow', 'GraphQL', 'Redis', 'Docker Swarm'],
+    ['Python', 'LangChain', 'Pinecone', 'FastAPI', 'MLflow'],
+    ['Next.js', 'tRPC', 'PostgreSQL', 'WebRTC', 'AI Agents'],
+  ]
+};
+
+const IDEA_TEMPLATES = {
+  tool: [
+    {
+      prefix: '智能',
+      suffix: '助手',
+      icon: '🤖',
+      desc: '一款基于LLM的{suffix}，帮助用户自动完成{domain}领域的{task}，支持自然语言交互与智能推荐。',
+      features: ['自然语言处理', '智能推荐', '多轮对话', '个性化配置']
+    },
+    {
+      prefix: '',
+      suffix: '工作台',
+      icon: '⚡',
+      desc: '为{domain}从业者打造的一站式{prefix}{suffix}，整合AI分析与自动化流程，大幅提升工作效率。',
+      features: ['数据可视化', '工作流自动化', 'AI辅助决策', '团队协作']
+    },
+    {
+      prefix: '',
+      suffix: '生成器',
+      icon: '✨',
+      desc: '利用AI技术自动生成{domain}领域的{target}，支持批量处理和自定义模板，让创作变得简单高效。',
+      features: ['AI内容生成', '模板系统', '批量处理', '导出分享']
+    },
+  ],
+  creative: [
+    {
+      prefix: 'AI',
+      suffix: '创作平台',
+      icon: '🎨',
+      desc: '面向{domain}的AI驱动{suffix}，可以自动生成{target}，提供风格迁移、智能润色等功能。',
+      features: ['风格迁移', '智能润色', '多模态生成', '协作编辑']
+    },
+    {
+      prefix: '',
+      suffix: '灵感引擎',
+      icon: '💫',
+      desc: '为{domain}创作者设计的{prefix}{suffix}，通过AI分析趋势并提供创意方向，激发无限灵感。',
+      features: ['趋势分析', '创意推荐', '灵感板', '版本管理']
+    },
+  ],
+  analysis: [
+    {
+      prefix: '',
+      suffix: '洞察平台',
+      icon: '📊',
+      desc: '基于大模型的{domain}数据分析{prefix}{suffix}，自动挖掘数据中的隐藏模式与商业机会。',
+      features: ['数据挖掘', '预测分析', '可视化报告', '智能预警']
+    },
+    {
+      prefix: '',
+      suffix: '决策系统',
+      icon: '🧠',
+      desc: '为{domain}场景打造的AI{prefix}{suffix}，结合多维度数据提供智能决策建议。',
+      features: ['多维分析', '决策建议', '风险评估', '实时监控']
+    },
+  ],
+  automation: [
+    {
+      prefix: '',
+      suffix: '自动化引擎',
+      icon: '⚙️',
+      desc: '面向{domain}的智能{prefix}{suffix}，通过AI自动完成{task}，减少人工干预，降低出错率。',
+      features: ['流程自动化', '异常检测', '智能调度', '日志追踪']
+    },
+    {
+      prefix: '',
+      suffix: '机器人',
+      icon: '🦾',
+      desc: '为{domain}场景训练的AI{prefix}{suffix}，可自动执行复杂任务，支持7x24小时不间断运行。',
+      features: ['任务编排', '自主学习', '多端适配', '监控告警']
+    },
+  ],
+  social: [
+    {
+      prefix: '',
+      suffix: '社区',
+      icon: '🌐',
+      desc: '面向{domain}爱好者的AI驱动{prefix}{suffix}，智能匹配兴趣相投的用户，促进高质量交流。',
+      features: ['智能匹配', '内容推荐', '知识图谱', '声誉系统']
+    },
+    {
+      prefix: '',
+      suffix: '匹配引擎',
+      icon: '🔗',
+      desc: '利用AI为{domain}领域的用户提供精准的{prefix}{suffix}，连接人与资源、机会。',
+      features: ['用户画像', '精准匹配', '实时推荐', '反馈学习']
+    },
+  ],
+  education: [
+    {
+      prefix: '',
+      suffix: '学习平台',
+      icon: '📚',
+      desc: '面向{domain}的AI自适应{prefix}{suffix}，根据学习者的水平和进度动态调整内容，实现因材施教。',
+      features: ['自适应学习', '知识图谱', '智能评测', '学习路径规划']
+    },
+    {
+      prefix: '',
+      suffix: '导师',
+      icon: '🎓',
+      desc: '为{domain}学习者打造的AI{prefix}{suffix}，提供1对1辅导、实时答疑和个性化学习计划。',
+      features: ['1对1辅导', '实时答疑', '进度追踪', '薄弱点分析']
+    },
+  ],
+  health: [
+    {
+      prefix: '智能',
+      suffix: '健康管家',
+      icon: '💊',
+      desc: '面向{domain}场景的AI{prefix}{suffix}，提供健康监测、风险评估和个性化建议。',
+      features: ['健康监测', '风险预警', '个性化方案', '数据追踪']
+    },
+    {
+      prefix: '',
+      suffix: '诊断助手',
+      icon: '🩺',
+      desc: '辅助{domain}领域医生的AI{prefix}{suffix}，基于医学知识库和病例数据提供诊断参考。',
+      features: ['影像分析', '知识检索', '病例匹配', '报告生成']
+    },
+  ],
+  finance: [
+    {
+      prefix: '智能',
+      suffix: '投研系统',
+      icon: '📈',
+      desc: '面向{domain}的AI{prefix}{suffix}，自动化分析市场数据、财报和新闻，提供投资洞察。',
+      features: ['市场分析', '财报解读', '情绪分析', '组合优化']
+    },
+    {
+      prefix: '',
+      suffix: '风控引擎',
+      icon: '🛡️',
+      desc: '为{domain}场景设计的AI{prefix}{suffix}，实时检测异常交易和欺诈行为。',
+      features: ['异常检测', '行为分析', '规则引擎', '实时告警']
+    },
+  ],
+  game: [
+    {
+      prefix: '',
+      suffix: '生成器',
+      icon: '🎮',
+      desc: '利用AI生成{domain}游戏中的{target}，动态创造无限内容，提升游戏可玩性。',
+      features: ['程序化生成', '动态难度', 'NPC智能', '内容多样化']
+    },
+    {
+      prefix: '',
+      suffix: '引擎',
+      icon: '🕹️',
+      desc: '面向{domain}游戏开发的AI{prefix}{suffix}，提供智能NPC、剧情生成和玩家行为分析。',
+      features: ['智能NPC', '剧情生成', '玩家画像', '平衡性分析']
+    },
+  ]
+};
+
+const DIFFICULTY_TASKS = {
+  beginner: ['日常任务', '基础操作', '简单查询', '信息整理'],
+  intermediate: ['复杂分析', '流程优化', '内容生成', '数据处理'],
+  advanced: ['实时决策', '大规模预测', '多模态理解', '自主推理']
+};
+
+const TARGETS = {
+  tool: ['报告', '方案', '文档', '工作流'],
+  creative: ['图像', '文案', '视频脚本', '音乐'],
+  analysis: ['数据报告', '趋势预测', '洞察', '指标'],
+  automation: ['流程', '任务', '操作', '部署'],
+  social: ['内容', '活动', '话题', '匹配'],
+  education: ['课程', '习题', '知识卡片', '学习路径'],
+  health: ['健康报告', '饮食方案', '运动计划', '用药提醒'],
+  finance: ['投资策略', '风险报告', '资产配置', '市场分析'],
+  game: ['关卡', '角色', '道具', '剧情']
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateSingleIdea(interest, techStack, difficulty, projectType) {
+  const domain = interest || pickRandom(Object.keys(DOMAINS));
+  const type = (projectType && projectType !== 'any') ? projectType : pickRandom(Object.keys(DOMAINS));
+  const diff = (difficulty && difficulty !== 'any') ? difficulty : pickRandom(['beginner', 'intermediate', 'advanced']);
+
+  const templates = IDEA_TEMPLATES[type] || IDEA_TEMPLATES['tool'];
+  const template = pickRandom(templates);
+
+  const techOptions = TECH_STACKS[diff];
+  const tech = pickRandom(techOptions);
+
+  const task = pickRandom(DIFFICULTY_TASKS[diff]);
+  const target = pickRandom(TARGETS[type]);
+
+  const prefix = template.prefix || pickRandom(['AI', '智能', '深度', '下一代', '自适应']);
+  const suffix = template.suffix || '系统';
+
+  const name = `${prefix}${domain}${suffix}`.replace(/\s+/g, '');
+
+  const desc = template.desc
+    .replace(/{domain}/g, domain)
+    .replace(/{task}/g, task)
+    .replace(/{target}/g, target)
+    .replace(/{prefix}/g, prefix)
+    .replace(/{suffix}/g, suffix);
+
+  const diffLabel = { beginner: '入门', intermediate: '中级', advanced: '高级' }[diff];
+
+  return {
+    id: Date.now() + Math.random(),
+    name,
+    icon: template.icon,
+    description: desc,
+    type,
+    typeLabel: DOMAINS[type],
+    difficulty: diff,
+    difficultyLabel: diffLabel,
+    techStack: tech,
+    features: template.features.map(f => f.replace(/{domain}/g, domain).replace(/{target}/g, target)),
+    marketPotential: pickRandom(['高', '中高', '中', '新兴']),
+    interest: domain
+  };
+}
+
+// ── State ──
+let allIdeas = [];
+let savedIdeas = JSON.parse(localStorage.getItem('savedIdeas') || '[]');
+let currentFilter = 'all';
+
+// ── UI Functions ──
+function showLoading() {
+  const texts = [
+    'AI 正在孵化创意…',
+    '分析市场趋势中…',
+    '匹配技术栈…',
+    '构思产品方案…',
+    '评估可行性…',
+    '生成项目蓝图…'
+  ];
+  const el = document.getElementById('loadingText');
+  let i = 0;
+  el.textContent = texts[0];
+  const interval = setInterval(() => {
+    i = (i + 1) % texts.length;
+    el.textContent = texts[i];
+  }, 600);
+  document.getElementById('loadingOverlay').classList.add('active');
+  return interval;
+}
+
+function hideLoading(interval) {
+  clearInterval(interval);
+  document.getElementById('loadingOverlay').classList.remove('active');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function renderIdeas() {
+  const grid = document.getElementById('resultsGrid');
+  const filtered = currentFilter === 'all' ? allIdeas : allIdeas.filter(i => i.type === currentFilter);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column: 1 / -1;">
+        <div class="empty-state-icon">🔍</div>
+        <div class="empty-state-text">没有匹配的创意</div>
+        <div class="empty-state-sub">尝试调整筛选条件或生成更多创意</div>
+      </div>`;
+  } else {
+    grid.innerHTML = filtered.map((idea, idx) => `
+      <div class="idea-card" style="animation-delay: ${idx * 0.06}s">
+        <div class="card-top">
+          <span class="card-icon">${idea.icon}</span>
+          <button class="card-save ${isSaved(idea.id) ? 'saved' : ''}" onclick="toggleSave('${idea.id}', event)" title="${isSaved(idea.id) ? '取消收藏' : '收藏'}">
+            ${isSaved(idea.id) ? '★' : '☆'}
+          </button>
+        </div>
+        <div class="card-name">${idea.name}</div>
+        <div class="card-desc">${idea.description}</div>
+        <div class="card-meta">
+          <span class="badge badge-difficulty">${idea.difficultyLabel}</span>
+          <span class="badge badge-category">${idea.typeLabel}</span>
+          <span class="badge badge-market">市场潜力: ${idea.marketPotential}</span>
+        </div>
+        <div class="card-features">
+          ${idea.features.map(f => `<span class="feature-tag">${f}</span>`).join('')}
+        </div>
+        <div class="card-meta" style="margin-top: 0.25rem;">
+          ${idea.techStack.map(t => `<span class="badge badge-tech">${t}</span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('ideaCount').textContent = `已生成 ${allIdeas.length} 个创意`;
+}
+
+function isSaved(id) {
+  return savedIdeas.some(s => s.id === id);
+}
+
+function toggleSave(id, event) {
+  event.stopPropagation();
+  const idea = allIdeas.find(i => i.id === id);
+  if (!idea) return;
+
+  const idx = savedIdeas.findIndex(s => s.id === id);
+  if (idx >= 0) {
+    savedIdeas.splice(idx, 1);
+    showToast('已取消收藏');
+  } else {
+    savedIdeas.push({ ...idea, savedAt: Date.now() });
+    showToast('已加入收藏');
+  }
+  localStorage.setItem('savedIdeas', JSON.stringify(savedIdeas));
+  updateSavedUI();
+  renderIdeas();
+}
+
+function updateSavedUI() {
+  document.getElementById('savedCount').textContent = savedIdeas.length;
+  const list = document.getElementById('savedList');
+  if (savedIdeas.length === 0) {
+    list.innerHTML = '<div class="saved-empty">还没有收藏任何创意</div>';
+  } else {
+    list.innerHTML = savedIdeas.map(s => `
+      <div class="saved-item">
+        <div class="saved-item-info">
+          <div class="saved-item-name">${s.icon} ${s.name}</div>
+          <div class="saved-item-desc">${s.typeLabel} · ${s.difficultyLabel}</div>
+        </div>
+        <button class="saved-item-remove" onclick="removeSaved('${s.id}')" title="移除">✕</button>
+      </div>
+    `).join('');
+  }
+}
+
+function removeSaved(id) {
+  savedIdeas = savedIdeas.filter(s => s.id !== id);
+  localStorage.setItem('savedIdeas', JSON.stringify(savedIdeas));
+  updateSavedUI();
+  renderIdeas();
+  showToast('已移除收藏');
+}
+
+function toggleSaved() {
+  const panel = document.getElementById('savedPanel');
+  const overlay = document.getElementById('overlayBg');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) {
+    panel.classList.remove('open');
+    overlay.classList.remove('active');
+  } else {
+    updateSavedUI();
+    panel.classList.add('open');
+    overlay.classList.add('active');
+  }
+}
+
+function filterIdeas(filter, el) {
+  currentFilter = filter;
+  document.querySelectorAll('#filterTags .tag').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderIdeas();
+}
+
+function quickTag(tag) {
+  document.getElementById('interest').value = tag;
+  document.getElementById('interest').focus();
+  // Highlight effect
+  const tags = document.querySelectorAll('#quickTags .tag');
+  tags.forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function clearResults() {
+  allIdeas = [];
+  currentFilter = 'all';
+  document.querySelectorAll('#filterTags .tag').forEach(t => t.classList.remove('active'));
+  document.querySelector('#filterTags .tag[data-filter="all"]').classList.add('active');
+  renderIdeas();
+  showToast('已清空所有创意');
+}
+
+function generateIdeas() {
+  const interest = document.getElementById('interest').value.trim();
+  const techStack = document.getElementById('techStack').value.trim();
+  const difficulty = document.getElementById('difficulty').value;
+  const projectType = document.getElementById('projectType').value;
+
+  const interval = showLoading();
+
+  setTimeout(() => {
+    const count = 6;
+    const newIdeas = [];
+    for (let i = 0; i < count; i++) {
+      newIdeas.push(generateSingleIdea(interest || null, techStack || null, difficulty, projectType));
+    }
+    allIdeas = [...newIdeas, ...allIdeas];
+    currentFilter = 'all';
+    document.querySelectorAll('#filterTags .tag').forEach(t => t.classList.remove('active'));
+    const allTag = document.querySelector('#filterTags .tag[data-filter="all"]');
+    if (allTag) allTag.classList.add('active');
+    renderIdeas();
+    hideLoading(interval);
+    showToast(`已生成 ${count} 个新创意`);
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  }, 1500 + Math.random() * 800);
+}
+
+function surpriseMe() {
+  document.getElementById('interest').value = '';
+  document.getElementById('techStack').value = '';
+  document.getElementById('difficulty').value = 'any';
+  document.getElementById('projectType').value = 'any';
+
+  const interval = showLoading();
+
+  setTimeout(() => {
+    const count = 8;
+    const newIdeas = [];
+    for (let i = 0; i < count; i++) {
+      newIdeas.push(generateSingleIdea(null, null, 'any', 'any'));
+    }
+    allIdeas = [...newIdeas, ...allIdeas];
+    currentFilter = 'all';
+    document.querySelectorAll('#filterTags .tag').forEach(t => t.classList.remove('active'));
+    const allTag = document.querySelector('#filterTags .tag[data-filter="all"]');
+    if (allTag) allTag.classList.add('active');
+    renderIdeas();
+    hideLoading(interval);
+    showToast(`惊喜！已生成 ${count} 个随机创意`);
+    document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+  }, 1200 + Math.random() * 600);
+}
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', () => {
+  updateSavedUI();
+  renderIdeas();
+
+  // Keyboard shortcut
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.closest('.generator-section')) {
+      generateIdeas();
+    }
+    if (e.key === 'Escape') {
+      const panel = document.getElementById('savedPanel');
+      if (panel.classList.contains('open')) toggleSaved();
+    }
+  });
+});
+</script>
+
+</body>
+</html>
